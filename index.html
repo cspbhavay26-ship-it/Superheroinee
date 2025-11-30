@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heena's Clarity Vanguard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom Space Theme CSS */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #0d9488; /* Teal/Cyan - Clarity Energy */
+            --secondary-color: #fca5a5; /* Red - Danger/Villain */
+            --bg-dark: #0f172a; /* Deep Space */
+            --text-light: #e0f2f1;
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--bg-dark);
+            /* Enhanced gradient background */
+            background-image: radial-gradient(circle at top right, #1e40af 0%, transparent 70%), 
+                              radial-gradient(circle at bottom left, #4c1d95 0%, transparent 70%),
+                              linear-gradient(to bottom, rgba(15, 23, 42, 0.5), rgba(0, 0, 0, 0.8));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+            overflow-y: auto; /* Allow scrolling on smaller screens */
+            padding: 2rem 1rem;
+        }
+
+        /* Starfield Effect (Background) */
+        .starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: transparent;
+            /* Star shadows for depth */
+            box-shadow: 0 0 1px #fff, 200px 100px 2px #fff, 100px -400px 2px #fff, -300px 150px 1px #fff;
+        }
+
+        .game-card {
+            background-color: rgba(15, 23, 42, 0.95);
+            /* Improved border effect with gradient */
+            border: 3px solid transparent; 
+            border-image: linear-gradient(45deg, #10b981, #0d9488, #3b82f6) 1;
+            box-shadow: 0 0 30px rgba(13, 148, 136, 0.8);
+            max-width: 800px;
+            width: 100%;
+            min-height: 600px;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            position: relative;
+        }
+        
+        .glow-text {
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* Heena's Avatar (CSS/Emoji Replacement) */
+        .protagonist-avatar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 8rem; /* 128px */
+            height: 8rem; /* 128px */
+            border-radius: 9999px; /* full */
+            border: 4px solid var(--primary-color);
+            box-shadow: 0 0 20px var(--primary-color); /* Stronger glow */
+            background-color: #1e40af; 
+            font-size: 3.5rem;
+        }
+
+        .villain-icon {
+             transition: transform 0.2s, opacity 0.2s;
+             filter: drop-shadow(0 0 20px var(--secondary-color)); /* Stronger shadow */
+             opacity: 1; /* Ensure initial opacity is 1 */
+        }
+
+        /* HP Bar styles */
+        .hp-bar-container {
+            border: 2px solid var(--secondary-color);
+            box-shadow: 0 0 12px rgba(252, 165, 165, 0.7);
+            background-color: #27272a;
+        }
+        .hp-bar-fill {
+            transition: width 0.5s ease-out, background-color 0.5s;
+        }
+
+        /* Input and Button Focus/Hover */
+        #answer-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* Weapon Charge Visuals */
+        .charge-level-0 { border-color: #fef08a; } 
+        .charge-level-1 { border-color: #38bdf8; } 
+        .charge-level-2 { border-color: #0d9488; } 
+        .charge-level-3 { border-color: #10b981; } 
+        
+        /* Button Power Up (Interactive Feedback) */
+        .fire-button, .analysis-button {
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        .fire-button:not(:disabled) {
+            background-color: #0d9488;
+            box-shadow: 0 5px 15px rgba(13, 148, 136, 0.5);
+            animation: pulse-glow 1.5s infinite alternate;
+        }
+        .fire-button:not(:disabled):hover {
+            background-color: #14b8a6; /* Teal 400 */
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .analysis-button {
+            background-color: #3b82f6; /* Blue */
+            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.5);
+        }
+        .analysis-button:hover {
+            background-color: #60a5fa;
+            transform: translateY(-1px) scale(1.01);
+        }
+        .analysis-button:disabled {
+            background-color: #4b5563; /* Gray */
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 10px var(--primary-color); }
+            to { box-shadow: 0 0 25px var(--primary-color), 0 0 8px #fff; }
+        }
+
+        /* Explosion/Defeat Animation - IMPORTANT: Ensure it plays fully */
+        .villain-defeated {
+            animation: explode 0.7s forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; filter: hue-rotate(0deg); }
+            50% { transform: scale(1.5); opacity: 0.5; filter: hue-rotate(180deg) drop-shadow(0 0 50px red); }
+            100% { transform: scale(0); opacity: 0; } /* Final state is vanished */
+        }
+
+        /* Hit Feedback */
+        .damage-float {
+            position: absolute;
+            color: #ef4444; /* Red */
+            font-size: 2.5rem; /* Larger damage text */
+            font-weight: bold;
+            animation: float-up 1s ease-out forwards;
+            pointer-events: none;
+            text-shadow: 0 0 5px black;
+        }
+
+        /* Loading Spinner for API */
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Specific style for the final message box */
+        .final-message-box {
+            text-shadow: 0 0 15px rgba(236, 72, 153, 0.9); /* Pink glow */
+            border-left-color: #ec4899 !important; /* Pink 500 */
+            background-color: #3b0764 !important; /* Deep Purple background */
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<!-- The invisible audio player for the custom background music -->
+<audio id="game-audio" src="http://googleusercontent.com/file_content/1" loop></audio>
+
+<!-- Starfield Background -->
+<div class="starfield"></div>
+
+<div class="game-card">
+    <h1 class="text-4xl text-center font-bold mb-8 glow-text tracking-wider">Heena's Clarity Vanguard</h1>
+
+    <!-- Game Arena -->
+    <div id="game-arena" class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-6">
+        
+        <!-- Protagonist: Heena -->
+        <div class="flex flex-col items-center w-full sm:w-1/3">
+            <div id="heena-avatar" class="protagonist-avatar">
+                ✨
+            </div>
+            <p class="text-3xl font-semibold mt-3 text-cyan-400 tracking-widest">HEENA</p>
+        </div>
+
+        <!-- VS Symbol / Current Step -->
+        <div class="flex flex-col items-center w-full sm:w-1/3 my-4 sm:my-0">
+            <span id="step-counter" class="text-xl text-gray-400 font-normal">STEP 1 / 7</span>
+            <span id="villain-status" class="text-3xl font-extrabold text-red-500">VS</span>
+        </div>
+
+        <!-- Enemy: Villain -->
+        <div id="villain-display" class="flex flex-col items-center w-full sm:w-1/3 text-center relative">
+            <div id="villain-icon" class="villain-icon text-7xl mb-2"></div>
+            <p id="villain-name" class="text-3xl font-bold text-red-400 tracking-wider"></p>
+            
+            <!-- Villain HP Bar -->
+            <div class="w-full h-5 rounded-full mt-2 hp-bar-container overflow-hidden">
+                <div id="villain-hp-bar" class="hp-bar-fill h-full bg-red-600" style="width: 100%;"></div>
+            </div>
+            <span id="villain-hp-text" class="text-sm mt-1 text-gray-400">100 / 100</span>
+        </div>
+    </div>
+    
+    <!-- Status/Narration Log -->
+    <div class="relative mb-6">
+        <div id="narration-log" class="p-4 min-h-[4rem] rounded-xl bg-gray-800 border-l-4 border-teal-500 text-gray-300 font-light text-center shadow-inner">
+            The mission begins. Click "ACTIVATE CLARITY RAY" to start the music and confront the shadows of the cosmos.
+        </div>
+        <!-- TTS Button -->
+        <button id="tts-button" onclick="speakNarrationLog()" class="absolute top-2 right-2 p-2 bg-indigo-700 rounded-full text-white hover:bg-indigo-600 transition disabled:opacity-50" title="Read Log Aloud (TTS)">
+            🔊
+        </button>
+    </div>
+
+    <!-- Question & Input Area -->
+    <div id="quiz-area" class="space-y-6">
+        <!-- Question/Note Display -->
+        <div class="p-4 text-center rounded-xl bg-teal-900 border-l-4 border-teal-400 shadow-md">
+            <h3 id="question-title" class="text-lg font-semibold text-teal-300 mb-1">CONFRONT THE SHADOW</h3>
+            <p id="question-text" class="text-xl font-bold">Loading Question...</p>
+        </div>
+        
+        <textarea id="answer-input" 
+                  rows="5" 
+                  class="w-full p-4 text-lg rounded-xl bg-gray-700 text-white border-4 transition duration-200 resize-none placeholder-gray-400"
+                  placeholder="Type your authentic response here to charge the Clarity Ray..."
+                  oninput="updateWeaponCharge()"></textarea>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            
+            <!-- Gemini LLM Button -->
+            <button id="analysis-button" 
+                    onclick="generateClarityAnalysis()" 
+                    disabled
+                    class="analysis-button w-full sm:w-1/2 px-6 py-3 text-white text-lg font-bold rounded-full shadow-lg">
+                ✨ GENERATE CLARITY ANALYSIS
+            </button>
+
+            <!-- Fire Button -->
+            <button id="fire-weapon-button" 
+                    onclick="fireWeapon()" 
+                    disabled
+                    class="fire-button w-full sm:w-1/2 px-10 py-4 bg-teal-600 text-white text-xl font-bold rounded-full shadow-lg transition duration-300 disabled:bg-gray-700 disabled:cursor-not-allowed disabled:shadow-none">
+                ACTIVATE CLARITY RAY
+            </button>
+        </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victory-screen" class="hidden text-center p-8 bg-gradient-to-r from-teal-900 to-indigo-900 rounded-xl shadow-2xl">
+        <div class="text-8xl mb-6 animate-bounce">💖</div>
+        <h2 class="text-5xl font-extrabold text-white mb-4 glow-text tracking-tighter">MISSION COMPLETE!</h2>
+        <p class="text-2xl font-bold mb-4 text-pink-300">"I only want you to be happy and healthy, my love."</p>
+        <p class="text-xl mb-8 text-teal-200">The quest is over. All shadows have been defeated by the power of truth and vulnerability, leading Heena to the final, heartfelt message from her love.</p>
+        <p class="text-sm text-gray-400 mb-6">*(Check the browser console to review all the powerful answers that defeated the villains.)*</p>
+        <button onclick="startGame()" class="px-10 py-4 bg-pink-600 text-white text-xl font-bold rounded-full shadow-xl transition duration-300 hover:bg-pink-500 hover:shadow-2xl">
+            BEGIN NEW QUEST
+        </button>
+    </div>
+
+</div>
+
+<script>
+    // --- Music Global State & Control ---
+    let musicStarted = false;
+    let gameAudio = null;
+
+    function startBackgroundMusic() {
+        if (!musicStarted) {
+            gameAudio = document.getElementById('game-audio');
+            gameAudio.volume = 0.4; // Set a reasonable volume
+            // Play returns a promise, which we handle to catch autoplay errors
+            gameAudio.play().then(() => {
+                musicStarted = true;
+                DOMElements.narrationLog.textContent = "Background music initialized. Heena is ready to fly!";
+            }).catch(e => {
+                console.error("Audio playback failed (user interaction required):", e);
+                DOMElements.narrationLog.textContent = "Music failed to start. Click the button again to try or check browser settings for autoplay restrictions.";
+                // Reset musicStarted flag if play failed, allowing a retry on the next click
+                musicStarted = false; 
+            });
+        }
+    }
+
+    function stopBackgroundMusic() {
+        if (gameAudio) {
+            gameAudio.pause();
+            gameAudio.currentTime = 0; // Rewind to the beginning
+            musicStarted = false;
+        }
+    }
+
+    // --- Gemini API Configuration ---
+    const LLM_MODEL = 'gemini-2.5-flash-preview-09-2025';
+    const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+    const API_KEY = ""; // Canvas will provide this
+
+    // --- Audio Utility Functions (Needed for TTS) ---
+
+    /** Converts base64 PCM data to an ArrayBuffer. */
+    function base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    /** Converts PCM audio data (Int16Array) into a WAV Blob. */
+    function pcmToWav(pcm16, sampleRate) {
+        const numChannels = 1;
+        const bytesPerSample = 2; // 16-bit PCM
+        const blockAlign = numChannels * bytesPerSample;
+        const byteRate = sampleRate * blockAlign;
+        const dataSize = pcm16.length * bytesPerSample;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+        let offset = 0;
+
+        /* Helper to write string */
+        function writeString(s) {
+            for (let i = 0; i < s.length; i++) {
+                view.setUint8(offset + i, s.charCodeAt(i));
+            }
+            offset += s.length;
+        }
+
+        /* Helper to write 32-bit int */
+        function writeUint32(i) {
+            view.setUint32(offset, i, true); // true for little-endian
+            offset += 4;
+        }
+
+        /* Helper to write 16-bit int */
+        function writeUint16(i) {
+            view.setUint16(offset, i, true); // true for little-endian
+            offset += 2;
+        }
+
+        /* RIFF chunk identifier */
+        writeString('RIFF');
+        writeUint32(36 + dataSize); // RIFF chunk size
+        writeString('WAVE');
+
+        /* FMT sub-chunk */
+        writeString('fmt ');
+        writeUint32(16); // Sub-chunk size (16 for PCM)
+        writeUint16(1); // Audio format (1 for PCM)
+        writeUint16(numChannels);
+        writeUint32(sampleRate);
+        writeUint32(byteRate);
+        writeUint16(blockAlign);
+        writeUint16(16); // Bits per sample (16-bit)
+
+        /* DATA sub-chunk */
+        writeString('data');
+        writeUint32(dataSize);
+
+        /* PCM data */
+        for (let i = 0; i < pcm16.length; i++) {
+            view.setInt16(offset, pcm16[i], true);
+            offset += 2;
+        }
+
+        return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // --- API Fetch with Backoff ---
+    async function fetchWithBackoff(url, options, maxRetries = 5, delay = 1000) {
+        for (let i = 0; i < maxRetries; i++) {
+            try {
+                const response = await fetch(url, options);
+                if (response.status !== 429) { // Not a Rate Limit error
+                    return response;
+                }
+                // Rate Limit encountered, wait and retry
+            } catch (error) {
+                // Network or other non-response errors
+                if (i === maxRetries - 1) throw error;
+            }
+            await new Promise(resolve => setTimeout(resolve, delay * (2 ** i)));
+        }
+        throw new Error("API call failed after multiple retries.");
+    }
+
+    
+    // --- Game Data ---
+    const BASE_VILLAIN_HP = 100;
+    const WEAPON_DAMAGE = 100; // One hit kills the villain in this version
+
+    const QUEST_STAGES = [
+        { 
+            villain: { name: "Stress", icon: "🤯" }, 
+            question: "When do you feel most loved?" 
+        },
+        { 
+            villain: { name: "Anxiety", icon: "😬" }, 
+            question: "What is the hardest part of loving me?" 
+        },
+        { 
+            villain: { name: "Fever", icon: "🤒" }, 
+            question: "Do you think we met at the right time in life?" 
+        },
+        { 
+            villain: { name: "Self Doubt", icon: "❓" }, 
+            question: "Are you truly happy with me, or is something missing?" 
+        },
+        { 
+            villain: { name: "Breakup", icon: "💔" }, 
+            question: "What is the craziest thing you have ever done?" 
+        },
+        { 
+            villain: { name: "Trauma", icon: "👻" }, 
+            question: "Will you allow me to share your pain with me? 💖" 
+        },
+        { 
+            villain: { name: "My Love", icon: "💖" }, 
+            // Final message - explicitly the player's message to Heena
+            question: "I only want you to be happy and healthy, my love.",
+            isFinalMessage: true
+        }
+    ];
+
+    // --- Game State & History ---
+    let gameState = {
+        currentStage: 0,
+        villainHp: BASE_VILLAIN_HP,
+        answerHistory: [] 
+    };
+    
+    // --- DOM Elements ---
+    const DOMElements = {
+        arena: document.getElementById('game-arena'),
+        stepCounter: document.getElementById('step-counter'),
+        narrationLog: document.getElementById('narration-log'),
+        villainIcon: document.getElementById('villain-icon'),
+        villainName: document.getElementById('villain-name'),
+        villainHpBar: document.getElementById('villain-hp-bar'),
+        villainHpText: document.getElementById('villain-hp-text'),
+        villainDisplay: document.getElementById('villain-display'),
+        questionText: document.getElementById('question-text'),
+        questionTitle: document.getElementById('question-title'), // New element for title
+        answerInput: document.getElementById('answer-input'),
+        fireButton: document.getElementById('fire-weapon-button'),
+        analysisButton: document.getElementById('analysis-button'),
+        ttsButton: document.getElementById('tts-button'),
+        quizArea: document.getElementById('quiz-area'),
+        victoryScreen: document.getElementById('victory-screen'),
+    };
+    
+    /** Renders the damage floating text animation */
+    function renderDamageFloat(amount) {
+        const damageElement = document.createElement('div');
+        damageElement.textContent = `-${amount} HP!`;
+        damageElement.classList.add('damage-float');
+        
+        // Position damage text
+        damageElement.style.top = '0';
+        damageElement.style.left = '50%';
+        damageElement.style.transform = 'translateX(-50%)';
+
+        DOMElements.villainDisplay.appendChild(damageElement);
+
+        // Remove element after animation finishes
+        setTimeout(() => damageElement.remove(), 1000);
+    }
+
+    /** Updates the visual charge level of the input field and buttons */
+    function updateWeaponCharge() {
+        const stage = QUEST_STAGES[gameState.currentStage];
+        if (stage && stage.isFinalMessage) {
+            DOMElements.fireButton.disabled = false;
+            DOMElements.analysisButton.disabled = true;
+            return;
+        }
+
+        const textLength = DOMElements.answerInput.value.trim().length;
+        const requiredLength = 10; 
+        const maxChargeLength = 50;
+        const inputClasses = ['charge-level-0', 'charge-level-1', 'charge-level-2', 'charge-level-3'];
+
+        let charge = 0;
+        if (textLength >= maxChargeLength) {
+            charge = 3;
+        } else if (textLength >= requiredLength * 2) {
+            charge = 2;
+        } else if (textLength >= requiredLength) {
+            charge = 1;
+        }
+
+        // Apply visual charge to input border
+        DOMElements.answerInput.classList.remove(...inputClasses);
+        DOMElements.answerInput.classList.add(`charge-level-${charge}`);
+
+        const isReady = textLength > 0;
+        DOMElements.fireButton.disabled = !isReady;
+        
+        // Analysis button is enabled once there is content to analyze
+        DOMElements.analysisButton.disabled = !isReady;
+    }
+
+    /** Updates the HP bar visuals */
+    function updateHpBar() {
+        const hpPercent = (gameState.villainHp / BASE_VILLAIN_HP) * 100;
+        DOMElements.villainHpBar.style.width = `${hpPercent}%`;
+        DOMElements.villainHpText.textContent = `${Math.max(0, gameState.villainHp)} / ${BASE_VILLAIN_HP}`;
+
+        // Change HP bar color for low health (more danger)
+        DOMElements.villainHpBar.classList.toggle('bg-yellow-500', hpPercent <= 50 && hpPercent > 20);
+        DOMElements.villainHpBar.classList.toggle('bg-red-600', hpPercent > 50);
+        DOMElements.villainHpBar.classList.toggle('bg-red-700', hpPercent <= 20);
+    }
+
+    /** Loads and displays the current stage's content */
+    function renderScene() {
+        const stage = QUEST_STAGES[gameState.currentStage];
+        const questionContainer = DOMElements.questionText.parentElement;
+        
+        // Clear any previous defeat animation class
+        DOMElements.villainIcon.classList.remove('villain-defeated');
+        DOMElements.villainIcon.style.opacity = 1; // Ensure it's visible for a new round
+
+        if (!stage) {
+            showVictoryScreen();
+            return;
+        }
+
+        // Reset villain health and visuals
+        gameState.villainHp = BASE_VILLAIN_HP;
+        updateHpBar();
+
+        DOMElements.stepCounter.textContent = `STEP ${gameState.currentStage + 1} / ${QUEST_STAGES.length}`;
+        
+        if (stage.isFinalMessage) {
+            // Final message stage (Step 7)
+            DOMElements.villainIcon.textContent = stage.villain.icon;
+            DOMElements.villainName.textContent = stage.villain.name.toUpperCase();
+            
+            // --- VISUAL PROMIMENCE FOR THE FINAL NOTE ---
+            DOMElements.questionTitle.textContent = "The Final Revelation: A Personal Note from Your Love to Heena";
+            DOMElements.questionText.textContent = stage.question;
+            
+            questionContainer.classList.add('final-message-box', 'text-2xl', 'text-pink-300', 'p-6');
+            questionContainer.classList.remove('bg-teal-900', 'border-teal-400', 'text-xl', 'p-4'); 
+            
+            // Hide input area for the final message
+            DOMElements.quizArea.classList.add('hidden'); 
+            DOMElements.fireButton.textContent = "ACCEPT GIFT & COMPLETE MISSION";
+            
+            DOMElements.narrationLog.textContent = `Heena reaches her destination. The mission is fulfilled as your deepest wish for her is revealed, conquering the final shadow.`;
+            // Enable fire button, disable analysis for the final message
+            DOMElements.fireButton.disabled = false;
+            DOMElements.analysisButton.disabled = true; 
+        } else {
+            // Standard question stage
+            DOMElements.quizArea.classList.remove('hidden');
+            DOMElements.villainIcon.textContent = stage.villain.icon;
+            DOMElements.villainName.textContent = stage.villain.name.toUpperCase();
+            DOMElements.questionTitle.textContent = "CONFRONT THE SHADOW";
+            DOMElements.questionText.textContent = `${gameState.currentStage + 1}. ${stage.question}`;
+            DOMElements.answerInput.value = ''; 
+            DOMElements.fireButton.textContent = "ACTIVATE CLARITY RAY";
+            
+            // --- RESET STYLING FOR STANDARD QUESTION ---
+            questionContainer.classList.remove('final-message-box', 'text-2xl', 'text-pink-300', 'p-6');
+            questionContainer.classList.add('bg-teal-900', 'border-teal-400', 'text-xl', 'p-4');
+            
+            DOMElements.fireButton.disabled = true;
+            DOMElements.analysisButton.disabled = true;
+            
+            DOMElements.narrationLog.textContent = `Heena engages ${stage.villain.name}. Only the truth can charge the weapon!`;
+            updateWeaponCharge();
+        }
+    }
+
+    /** Executes the weapon fire (deals damage/defeats the current villain) */
+    async function fireWeapon() {
+        // Start music on first interaction if it hasn't started
+        if (!musicStarted) {
+            startBackgroundMusic();
+        }
+        
+        DOMElements.fireButton.disabled = true;
+        DOMElements.analysisButton.disabled = true;
+        const stage = QUEST_STAGES[gameState.currentStage];
+
+        if (stage.isFinalMessage) {
+            // Special behavior for the final stage 
+            stopBackgroundMusic(); // Stop the custom music
+            DOMElements.narrationLog.textContent = `The core message is delivered and accepted. The mission is complete. Preparing to dock...`;
+            await new Promise(resolve => setTimeout(resolve, 3000)); // Wait for narrative pause
+            showVictoryScreen();
+            return;
+        }
+
+        const answer = DOMElements.answerInput.value.trim();
+        
+        // 1. Store Answer
+        gameState.answerHistory.push({
+            question: stage.question,
+            answer: answer,
+            villain: stage.villain.name
+        });
+
+        // 2. Damage Calculation and UI Update
+        gameState.villainHp = Math.max(0, gameState.villainHp - WEAPON_DAMAGE);
+        renderDamageFloat(WEAPON_DAMAGE);
+        updateHpBar();
+        
+        // 3. Narrative Feedback & Defeat
+        if (gameState.villainHp <= 0) {
+            DOMElements.narrationLog.textContent = `CRITICAL HIT! Heena's authentic vulnerability DESTROYS ${stage.villain.name}! New power acquired.`;
+            
+            // Defeat Animation
+            DOMElements.villainIcon.classList.add('villain-defeated');
+
+            // Wait for the animation (0.7s) to complete before rendering the next scene
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            // Progress to next stage
+            gameState.currentStage++;
+            renderScene();
+
+        } else {
+            DOMElements.fireButton.disabled = false;
+            updateWeaponCharge();
+        }
+    }
+
+    /** Gemini LLM Feature: Generates supportive analysis of the user's answer. */
+    async function generateClarityAnalysis() {
+        const currentAnswer = DOMElements.answerInput.value.trim();
+        const currentQuestion = DOMElements.questionText.textContent;
+        const villainName = DOMElements.villainName.textContent;
+
+        if (!currentAnswer) {
+            DOMElements.narrationLog.textContent = "Input is empty. Please write your vulnerable answer first.";
+            return;
+        }
+
+        DOMElements.analysisButton.innerHTML = '<span class="loader"></span> GENERATING...';
+        DOMElements.analysisButton.disabled = true;
+
+        const systemPrompt = `You are the ship's highly empathetic AI mentor for Heena's Clarity Vanguard. Your task is to provide a brief, supportive, and compassionate analysis of the user's answer to a deeply personal question. Frame your response as a "Clarity Log Debrief" and focus on validating the courage and vulnerability shown. Do not criticize or judge. Use encouraging and warm language. Keep the response to 2-3 sentences.`;
+
+        const userQuery = `The villain is ${villainName}. The question Heena asked was: "${currentQuestion}". The user's response was: "${currentAnswer}". Write the Clarity Log Debrief.`;
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${LLM_MODEL}:generateContent?key=${API_KEY}`;
+        const payload = {
+            contents: [{ parts: [{ text: userQuery }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+        };
+
+        try {
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            const generatedText = result.candidates?.[0]?.content?.parts?.[0]?.text || "Analysis failed: No clear response from the star charts.";
+            
+            DOMElements.narrationLog.innerHTML = `<span class="font-bold text-blue-300">Clarity Log Debrief:</span> ${generatedText}`;
+
+        } catch (error) {
+            console.error("Gemini LLM API Error:", error);
+            DOMElements.narrationLog.textContent = `Error: Clarity Analyzer offline. (Details: ${error.message})`;
+        } finally {
+            DOMElements.analysisButton.innerHTML = '✨ GENERATE CLARITY ANALYSIS';
+            updateWeaponCharge(); // Re-check if button should be re-enabled
+        }
+    }
+
+    /** Gemini TTS Feature: Reads the current narration log aloud. */
+    async function speakNarrationLog() {
+        const textToSpeak = DOMElements.narrationLog.textContent;
+
+        if (!textToSpeak) return;
+
+        DOMElements.ttsButton.disabled = true;
+        DOMElements.ttsButton.textContent = '...';
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${API_KEY}`;
+        
+        const payload = {
+            contents: [{ parts: [{ text: textToSpeak }] }],
+            generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                    voiceConfig: {
+                        prebuiltVoiceConfig: { voiceName: "Kore" } // Using the 'Kore' voice for Heena's AI
+                    }
+                }
+            },
+        };
+
+        try {
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType;
+
+            if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000; 
+
+                const pcmData = base64ToArrayBuffer(audioData);
+                const pcm16 = new Int16Array(pcmData);
+                const wavBlob = pcmToWav(pcm16, sampleRate);
+                const audioUrl = URL.createObjectURL(wavBlob);
+                
+                const audio = new Audio(audioUrl);
+                audio.play();
+
+                audio.onended = () => {
+                    URL.revokeObjectURL(audioUrl);
+                    DOMElements.ttsButton.textContent = '🔊';
+                    DOMElements.ttsButton.disabled = false;
+                };
+            } else {
+                DOMElements.narrationLog.textContent = "Error: TTS could not generate audio data.";
+            }
+
+        } catch (error) {
+            console.error("Gemini TTS API Error:", error);
+            DOMElements.narrationLog.textContent = `Error: TTS systems offline. (Details: ${error.message})`;
+        } finally {
+             // If error occurs, re-enable button immediately
+            if (DOMElements.ttsButton.disabled) {
+                DOMElements.ttsButton.textContent = '🔊';
+                DOMElements.ttsButton.disabled = false;
+            }
+        }
+    }
+
+
+    /** Shows the final victory screen */
+    function showVictoryScreen() {
+        stopBackgroundMusic(); // Stop the music
+
+        // Hide game elements
+        DOMElements.quizArea.classList.add('hidden');
+        DOMElements.arena.classList.add('hidden');
+        DOMElements.narrationLog.parentElement.classList.add('hidden'); // Hide parent div including TTS button
+        
+        // Show victory
+        DOMElements.victoryScreen.classList.remove('hidden');
+        
+        // Log all answers to the console for review
+        console.log("--- Heena's Clarity Quest Log ---");
+        console.log("Mission Summary: All 7 forces were defeated by truth and love.");
+        gameState.answerHistory.forEach((item, index) => {
+            console.log(`\n[${index + 1}] Defeated ${item.villain}:`);
+            console.log(`Q: ${item.question}`);
+            console.log(`A: ${item.answer}`);
+        });
+        console.log("-----------------------------------");
+    }
+
+    /** Initializes or resets the game */
+    function startGame() {
+        // Reset state
+        gameState.currentStage = 0;
+        gameState.answerHistory = [];
+        
+        // Reset UI visibility
+        DOMElements.victoryScreen.classList.add('hidden');
+        DOMElements.arena.classList.remove('hidden');
+        DOMElements.narrationLog.parentElement.classList.remove('hidden');
+
+        // Stop music if it's somehow still playing
+        stopBackgroundMusic();
+
+        // Start the first scene
+        renderScene();
+    }
+
+    // Attach functions to the window scope
+    window.updateWeaponCharge = updateWeaponCharge;
+    window.fireWeapon = fireWeapon;
+    window.startGame = startGame; 
+    window.generateClarityAnalysis = generateClarityAnalysis;
+    window.speakNarrationLog = speakNarrationLog;
+
+    // Initialize the game on page load
+    window.onload = startGame;
+
+</script>
+</body>
+</html>
